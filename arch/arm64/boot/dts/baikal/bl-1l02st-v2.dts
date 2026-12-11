@@ -92,6 +92,33 @@
 	cdns,num-lanes = <2>;
 };
 
+&hsp_i2c0 {
+	status = "okay";
+	pinctrl = <&hsp_lsp_pin0_i2c0_scl>,
+		  <&hsp_lsp_pin1_i2c0_sda>;
+};
+
+&hsp_i2c2 {
+	status = "okay";
+	pinctrl = <&hsp_lsp_pin4_i2c2_scl>,
+		  <&hsp_lsp_pin5_i2c2_sda>;
+
+	eeprom@54 {
+		compatible = "st,m24256";
+		reg = <0x54>;
+	};
+};
+
+&hsp_i2c3 { /* Connected to DIMM SPDs */
+	status = "okay";
+	pinctrl = <&hsp_lsp_pin6_i2c3_scl>,
+		  <&hsp_lsp_pin7_i2c3_sda>;
+	eeprom@50 {
+		compatible = "jedec,ee1004";
+		reg = <0x50>;
+	};
+};
+
 &hsp_lsp_pinctrl0 {
 	status = "okay";
 };
