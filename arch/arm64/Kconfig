@@ -1177,6 +1177,15 @@ config ARM64_ERRATUM_4118414
 
 	  If unsure, say Y.
 
+config BAIKAL_BL1000_ERRATUM_5360
+	bool "Baikal BE-L1000 erratum 5360: Allocate at least 64 vectors for each ITS device"
+	default y
+	help
+	  This option adds a workaround for BE-L1000 erratum 5360.
+	  It affects only ITS table allocation.
+
+	  If unsure, say Y.
+
 config CAVIUM_ERRATUM_22375
 	bool "Cavium erratum 22375, 24313"
 	default y

@@ -45,6 +45,7 @@
 #define ITS_FLAGS_WORKAROUND_CAVIUM_23144	(1ULL << 2)
 #define ITS_FLAGS_FORCE_NON_SHAREABLE		(1ULL << 3)
 #define ITS_FLAGS_WORKAROUND_HISILICON_162100801	(1ULL << 4)
+#define ITS_FLAGS_WORKAROUND_BAIKAL_BL1000_5360	(1ULL << 5)
 
 #define RD_LOCAL_LPI_ENABLED                    BIT(0)
 #define RD_LOCAL_PENDTABLE_PREALLOCATED         BIT(1)
@@ -3400,6 +3401,11 @@ static struct its_device *its_create_device(struct its_node *its, u32 dev_id,
 	if (WARN_ON(!is_power_of_2(nvecs)))
 		nvecs = roundup_pow_of_two(nvecs);
 
+	if (its->flags & ITS_FLAGS_WORKAROUND_BAIKAL_BL1000_5360) {
+		if (nvecs < 64)
+			nvecs = 64;
+	}
+
 	dev = kzalloc(sizeof(*dev), GFP_KERNEL);
 	/*
 	 * Even if the device wants a single LPI, the ITT must be
@@ -4803,6 +4809,14 @@ static bool __maybe_unused its_enable_quirk_hip09_162100801(void *data)
 	return true;
 }
 
+static bool __maybe_unused its_enable_quirk_baikal_bl1000_5360(void *data)
+{
+	struct its_node *its = data;
+
+	its->flags |= ITS_FLAGS_WORKAROUND_BAIKAL_BL1000_5360;
+	return true;
+}
+
 static const struct gic_quirk its_quirks[] = {
 #ifdef CONFIG_CAVIUM_ERRATUM_22375
 	{
@@ -4863,6 +4877,14 @@ static const struct gic_quirk its_quirks[] = {
 		.iidr   = 0x0201743b,
 		.mask   = 0xffffffff,
 		.init   = its_enable_rk3588001,
+	},
+#endif
+#ifdef CONFIG_BAIKAL_BL1000_ERRATUM_5360
+	{
+		.desc   = "ITS: Baikal BE-L1000 erratum 5360",
+		.iidr   = 0x0402043b,
+		.mask   = 0xffffffff,
+		.init   = its_enable_quirk_baikal_bl1000_5360,
 	},
 #endif
 	{
